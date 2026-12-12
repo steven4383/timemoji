@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Digital Clock</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <header class="header">
+      <h1>Clock</h1>
+      <label class="switch-row" title="Show the clock on web pages"><span>On pages</span><input id="page-clock-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    </header>
+
+    <section class="preview" aria-live="off">
+      <div class="clock size-large">
+        <button class="emoji-cluster" type="button" title="Click for a surprise" aria-label="Play emoji burst"><img class="e e5" alt=""><img class="e e1" alt=""><img class="e e2" alt=""><img class="e e3" alt=""><img class="e e4" alt=""></button>
+        <div class="face"><div class="digital-face"><span id="time" class="time">--:--</span><span id="ampm" class="ampm"></span></div><span class="date-flip"></span></div>
+        <span id="date" class="date"></span>
+      </div>
+    </section>
+
+    <button id="play-button" class="play-button" type="button" title="Slingshot game: fire emoji at the page. Every element wobbles and sprays chips, then shatters on the third hit. Esc quits and rebuilds the page.">🎯 Play Slingshot on this page</button>
+    <p id="play-error" class="help" hidden>Open a regular web page first, then try again.</p>
+
+    <h2>Display size</h2>
+    <div class="segmented" role="group" aria-label="Display size">
+      <button type="button" data-size="emoji">Emoji</button>
+      <button type="button" data-size="small">Small</button>
+      <button type="button" data-size="medium">Medium</button>
+      <button type="button" data-size="large">Large</button>
+    </div>
+
+    <div class="emoji-setting">
+      <h2>Emoji set</h2>
+      <div class="emoji-options" role="group" aria-label="Emoji set"></div>
+    </div>
+
+    <div class="rows">
+      <label class="switch-row"><span>Show date</span><input id="date-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row"><span>Hourly celebration</span><input id="hourly-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row"><span>Sky tint</span><input id="sky-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row"><span>Progress line</span><input id="progress-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row" title="Thrown emojis bounce off headings, buttons and images on the page"><span>Bounce off page</span><input id="bounce-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row" title="Hard hits tip page elements over and they wobble back"><span>Knock things over</span><input id="knock-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row tray-row"><span>Feeding tray</span><input id="feed-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row trail-row"><span>Hour trail</span><input id="trail-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    </div>
+
+    <label class="slider-label" for="clock-opacity"><span>Card background</span><output id="clock-opacity-value">100%</output></label>
+    <input id="clock-opacity" type="range" min="0" max="100" step="5" value="100">
+
+    <h2>Page position</h2>
+    <div id="alignment-grid" class="alignment-grid" role="group" aria-label="Page clock alignment">
+      <button type="button" data-align="top-left" aria-label="Top left">&#8598;</button>
+      <button type="button" data-align="top-center" aria-label="Top center">&#8593;</button>
+      <button type="button" data-align="top-right" aria-label="Top right">&#8599;</button>
+      <button type="button" data-align="middle-left" aria-label="Middle left">&#8592;</button>
+      <button type="button" data-align="center" aria-label="Center">&#8226;</button>
+      <button type="button" data-align="middle-right" aria-label="Middle right">&#8594;</button>
+      <button type="button" data-align="bottom-left" aria-label="Bottom left">&#8601;</button>
+      <button type="button" data-align="bottom-center" aria-label="Bottom center">&#8595;</button>
+      <button type="button" data-align="bottom-right" aria-label="Bottom right">&#8600;</button>
+    </div>
+    <p class="help">Hover for seconds, click the time for the date, poke or toss the emojis. Try pressing and holding the clock. Chrome blocks the clock on its own pages; refresh a regular site if it is missing.</p>
+    <script src="fun.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

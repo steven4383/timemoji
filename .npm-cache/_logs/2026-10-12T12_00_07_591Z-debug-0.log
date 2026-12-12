@@ -1,0 +1,22 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Users\stephen\AppData\Roaming\npm\node_modules\npm\bin\npm-cli.js
+1 info using npm@10.9.4
+2 info using node@v22.12.0
+3 silly config load:file:C:\Users\stephen\AppData\Roaming\npm\node_modules\npm\npmrc
+4 silly config load:file:M:\extension\vscode-clock\.npmrc
+5 silly config load:file:C:\Users\stephen\.npmrc
+6 silly config load:file:C:\Users\stephen\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm exec @vscode/vsce package --no-dependencies --allow-missing-repository
+8 verbose argv "exec" "--cache" "M:\\extension\\.npm-cache" "--yes" "--" "@vscode/vsce" "package" "--no-dependencies" "--allow-missing-repository"
+9 verbose logfile logs-max:10 dir:M:\extension\.npm-cache\_logs\2026-10-12T12_00_07_591Z-
+10 verbose logfile M:\extension\.npm-cache\_logs\2026-10-12T12_00_07_591Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 http fetch GET 200 https://registry.npmjs.org/@vscode%2fvsce 48ms (cache stale)
+14 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+15 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+16 verbose cwd M:\extension\vscode-clock
+17 verbose os Windows_NT 10.0.26200
+18 verbose node v22.12.0
+19 verbose npm  v10.9.4
+20 verbose exit 0
+21 info ok

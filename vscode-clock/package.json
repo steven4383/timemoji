@@ -1,0 +1,50 @@
+{
+  "name": "retro-clock",
+  "displayName": "Retro Clock",
+  "description": "A live clock with playful 3D emoji below VS Code Explorer.",
+  "version": "2.8.0",
+  "publisher": "local-clock-tools",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "icon": "icon.png",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "retroClock.explorerClock",
+          "name": "Clock",
+          "visibility": "visible"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "retroClock.openClock",
+        "title": "Retro Clock: Show Clock in Explorer"
+      },
+      {
+        "command": "retroClock.popOut",
+        "title": "Retro Clock: Pop Out Floating Clock",
+        "icon": "$(link-external)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "retroClock.popOut",
+          "when": "view == retroClock.explorerClock",
+          "group": "navigation"
+        }
+      ]
+    }
+  }
+}

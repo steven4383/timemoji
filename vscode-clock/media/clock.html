@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="__CSP__">
+  <title>Clock</title>
+  <link rel="stylesheet" href="__STYLE_URI__">
+</head>
+<body class="align-top-right __VIEW_CLASS__" data-emoji-base="__EMOJI_BASE__">
+  <main class="stage" aria-label="Clock view">
+    <section class="clock size-large" aria-label="Current time">
+      <button class="emoji-cluster" type="button" title="Click for a surprise" aria-label="Play emoji burst">
+        <img class="e e5" alt=""><img class="e e1" alt=""><img class="e e2" alt=""><img class="e e3" alt=""><img class="e e4" alt="">
+      </button>
+      <div class="face">
+        <div class="digital-face"><time class="time">--:--</time><span class="ampm"></span></div>
+        <time class="date-flip"></time>
+      </div>
+      <time class="date"></time>
+      <button class="settings-button" type="button" title="Clock settings" aria-label="Clock settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+    </section>
+  </main>
+
+  <aside class="settings" aria-label="Clock settings" hidden>
+    <header class="settings-header">
+      <div><h1>Settings</h1><p>Customize the Explorer clock</p></div>
+      <button class="close-settings" type="button" aria-label="Close settings">×</button>
+    </header>
+    <button class="popout-button" type="button">Pop out to a floating window</button>
+    <p class="setting-help popout-help">Opens the clock in its own small window that you can drag anywhere on your screen. It stays on top of other windows.</p>
+    <button class="play-button" type="button">🎯 Play Slingshot</button>
+    <p class="setting-help popout-help">Slingshot game: fire emoji at the page. Each element wobbles and sprays chips, then shatters on the third hit. Esc quits and rebuilds the page. Best in the pop-out window, where there is more room.</p>
+    <div class="rule"></div>
+
+    <h2>Display size</h2>
+    <div class="size-options" role="group" aria-label="Display size">
+      <button type="button" data-size="emoji"><span>Emoji</span><strong>3:08 PM with emoji</strong></button>
+      <button type="button" data-size="small"><span>Small</span><strong>3:08 PM</strong></button>
+      <button type="button" data-size="medium"><span>Medium</span><strong>3:08 PM</strong></button>
+      <button type="button" data-size="large"><span>Large</span><strong>3:08 PM · Mon, Oct 12</strong></button>
+    </div>
+
+    <div class="emoji-setting" hidden>
+      <h2>Emoji set</h2>
+      <div class="emoji-options" role="group" aria-label="Emoji set"></div>
+      <p class="setting-help emoji-help">Auto changes with the time of day.</p>
+    </div>
+
+    <div class="rule"></div>
+    <label class="setting-row"><span><strong>Show date</strong><small>Next to the time in the large clock</small></span><input id="date-setting" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    <label class="setting-row"><span><strong>Hourly celebration</strong><small>Emoji burst at the top of every hour</small></span><input id="hourly-setting" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    <label class="setting-row"><span><strong>Sky tint</strong><small>Card color follows sunrise, day, sunset and night</small></span><input id="sky-setting" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    <label class="setting-row"><span><strong>Progress line</strong><small>A thin line that fills up as the hour passes</small></span><input id="progress-setting" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    <label class="setting-row tray-row"><span><strong>Feeding tray</strong><small>Drag food onto the emojis; they get hungry after noon</small></span><input id="feed-setting" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    <label class="setting-row"><span><strong>Bouncy toss</strong><small>Thrown emojis bounce off the clock card</small></span><input id="bounce-setting" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    <label class="setting-row"><span><strong>Knock things over</strong><small>Hard hits tip the card over and it wobbles back</small></span><input id="knock-setting" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    <label class="setting-row trail-row"><span><strong>Hour trail</strong><small>A tiny emoji for every hour of today</small></span><input id="trail-setting" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+    <p class="setting-help">Hover for seconds, click the time for the date. Poke, drag or toss the emojis. Some surprises are hidden in the clock.</p>
+
+    <div class="opacity-setting">
+      <div class="rule"></div>
+      <label class="opacity-label" for="opacity-setting"><span>Background opacity</span><output id="opacity-value">7%</output></label>
+      <input id="opacity-setting" type="range" min="0" max="100" step="1" value="7">
+    </div>
+
+    <div class="rule"></div>
+    <h2>Alignment</h2>
+    <p class="setting-help">Pick a position, or drag the clock anywhere in the pane</p>
+    <div class="position-row">
+      <div class="alignments" role="group" aria-label="Clock alignment">
+        <button type="button" data-alignment="top-left" aria-label="Top left">↖</button>
+        <button type="button" data-alignment="top-center" aria-label="Top center">↑</button>
+        <button type="button" data-alignment="top-right" aria-label="Top right">↗</button>
+        <button type="button" data-alignment="middle-left" aria-label="Middle left">←</button>
+        <button type="button" data-alignment="center" aria-label="Center">·</button>
+        <button type="button" data-alignment="middle-right" aria-label="Middle right">→</button>
+        <button type="button" data-alignment="bottom-left" aria-label="Bottom left">↙</button>
+        <button type="button" data-alignment="bottom-center" aria-label="Bottom center">↓</button>
+        <button type="button" data-alignment="bottom-right" aria-label="Bottom right">↘</button>
+      </div>
+      <p id="position-label">Current position: Top right</p>
+    </div>
+  </aside>
+
+  <script type="application/json" id="initial-settings">__SETTINGS_JSON__</script>
+  <script type="application/json" id="initial-fun-state">__FUN_STATE_JSON__</script>
+  <script src="__FUN_URI__"></script>
+  <script src="__SCRIPT_URI__"></script>
+</body>
+</html>

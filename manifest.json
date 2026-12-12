@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Retro Digital Clock",
+  "version": "1.0.0",
+  "description": "A digital clock with a switchable retro theme.",
+  "icons": {
+    "16": "icons/clock16.png",
+    "32": "icons/clock32.png",
+    "48": "icons/clock48.png",
+    "128": "icons/clock128.png"
+  },
+  "permissions": ["storage", "alarms"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["fun.js", "clock-overlay.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["fonts/InterVariable.woff2", "emoji/*.png"], "matches": ["<all_urls>"] }
+  ],
+  "action": {
+    "default_title": "Digital Clock",
+    "default_icon": {
+      "16": "icons/clock16.png",
+      "32": "icons/clock32.png",
+      "48": "icons/clock48.png",
+      "128": "icons/clock128.png"
+    },
+    "default_popup": "popup.html"
+  }
+}
