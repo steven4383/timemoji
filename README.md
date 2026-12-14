@@ -1,9 +1,10 @@
 # Retro Clock projects
 
-This folder contains two independent projects:
+This folder contains three independent projects:
 
 - **Chrome extension:** the files in this folder. In Chrome, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select this folder.
 - **VS Code extension:** the `vscode-clock` folder. It adds a live clock to the VS Code status bar and a clock panel with display controls.
+- **Windows app:** the `windows-app` folder. It shows the same clock as a floating desktop overlay with a tray icon. Run `npm install` and `npm start` there, or `npm run dist` to build an installer and a portable exe. See `windows-app/README.md`.
 
 ## Open in VS Code
 

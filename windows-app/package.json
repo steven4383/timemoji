@@ -1,0 +1,29 @@
+{
+  "name": "timemoji-desktop",
+  "productName": "Timemoji",
+  "version": "1.0.0",
+  "description": "A live desktop clock with playful 3D emoji for Windows.",
+  "main": "main.js",
+  "author": "Skyloom",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "sync": "node scripts/sync-media.js",
+    "icon": "electron scripts/make-icon.js",
+    "dist": "npm run icon && electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.skyloom.timemoji",
+    "productName": "Timemoji",
+    "files": ["main.js", "preload.js", "settings.js", "renderer/**/*", "build/icon.png"],
+    "directories": { "output": "dist" },
+    "win": { "icon": "build/icon.png", "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Timemoji" },
+    "portable": { "artifactName": "Timemoji-${version}-portable.exe" }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
