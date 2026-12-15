@@ -9,20 +9,26 @@
     "48": "icons/clock48.png",
     "128": "icons/clock128.png"
   },
-  "permissions": ["storage", "alarms"],
+  "permissions": ["storage", "alarms", "notifications"],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["fun.js", "clock-overlay.js"],
+      "js": ["fun.js", "battle.js", "clock-overlay.js"],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
-    { "resources": ["fonts/InterVariable.woff2", "emoji/*.png"], "matches": ["<all_urls>"] }
+    { "resources": ["fonts/InterVariable.woff2", "emoji/*.png", "sprites/*.png"], "matches": ["<all_urls>"] }
   ],
+  "commands": {
+    "toggle-focus": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Start or end a focus session"
+    }
+  },
   "action": {
     "default_title": "Digital Clock",
     "default_icon": {

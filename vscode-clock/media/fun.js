@@ -399,7 +399,7 @@
       if (trail.dataset.key === key) return;
       trail.dataset.key = key;
       trail.textContent = '';
-      trail.title = `${hours} hour${hours === 1 ? '' : 's'} of today so far`;
+      trail.title = `${hours} hour${hours === 1 ? '' : 's'} of today so far. Turn this off with Hour trail in the clock settings.`;
       for (let hour = 0; hour < hours; hour++) {
         const [lead, support] = setFor(settings.emoji, hour);
         const img = el('img');

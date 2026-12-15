@@ -20,7 +20,18 @@
       </div>
     </section>
 
+    <h2>Focus mode</h2>
+    <div class="segmented focus-lengths" role="group" aria-label="Focus length">
+      <button type="button" data-focus="25">25 min</button>
+      <button type="button" data-focus="50">50 min</button>
+      <button type="button" data-focus="90">90 min</button>
+      <button type="button" data-focus="0">No timer</button>
+    </div>
+    <button id="focus-button" class="play-button focus-button" type="button">Start focus session</button>
+    <p id="focus-status" class="help">Quiets the clock in every tab: no hourly bursts, battles or bobbing emoji. Chrome pings you when time is up. Alt+Shift+F toggles it.</p>
+
     <button id="play-button" class="play-button" type="button" title="Slingshot game: fire emoji at the page. Every element wobbles and sprays chips, then shatters on the third hit. Esc quits and rebuilds the page.">🎯 Play Slingshot on this page</button>
+    <button id="battle-button" class="play-button" type="button">⚔️ Mini battle on this page</button>
     <p id="play-error" class="help" hidden>Open a regular web page first, then try again.</p>
 
     <h2>Display size</h2>
@@ -34,6 +45,7 @@
     <div class="emoji-setting">
       <h2>Emoji set</h2>
       <div class="emoji-options" role="group" aria-label="Emoji set"></div>
+      <label class="switch-row trail-row"><span>Hour trail</span><input id="trail-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
     </div>
 
     <div class="rows">
@@ -43,8 +55,10 @@
       <label class="switch-row"><span>Progress line</span><input id="progress-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
       <label class="switch-row" title="Thrown emojis bounce off headings, buttons and images on the page"><span>Bounce off page</span><input id="bounce-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
       <label class="switch-row" title="Hard hits tip page elements over and they wobble back"><span>Knock things over</span><input id="knock-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row" title="Now and then Loki, Doom or Thor duel on top of the page clock"><span>Mini battles</span><input id="battle-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+      <label class="switch-row"><span>Fighter style</span><select id="fighter-style"><option value="pixel">16-bit pixel</option><option value="retro">8-bit pixel</option><option value="cartoon">Cartoon</option></select></label>
+      <ul id="battle-stats" class="battle-stats" aria-label="Battle record"></ul>
       <label class="switch-row tray-row"><span>Feeding tray</span><input id="feed-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
-      <label class="switch-row trail-row"><span>Hour trail</span><input id="trail-toggle" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
     </div>
 
     <label class="slider-label" for="clock-opacity"><span>Card background</span><output id="clock-opacity-value">100%</output></label>
@@ -64,6 +78,7 @@
     </div>
     <p class="help">Hover for seconds, click the time for the date, poke or toss the emojis. Try pressing and holding the clock. Chrome blocks the clock on its own pages; refresh a regular site if it is missing.</p>
     <script src="fun.js"></script>
+    <script src="battle.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

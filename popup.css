@@ -67,6 +67,11 @@ h2 { margin: 16px 0 8px; color: var(--muted); font-size: 10px; font-weight: 600;
 
 .play-button { width: 100%; margin-top: 12px; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-bg); color: var(--accent); font-weight: 600; }
 .play-button:hover { background: #62a4ff40; }
+.focus-lengths { margin-bottom: 0; }
+.play-button.focus-button { margin-top: 8px; }
+.play-button.focus-button.active { border-color: #ff7a7a; background: #ff7a7a1f; color: #ff9a9a; }
+.play-button.focus-button.active:hover { background: #ff7a7a38; }
+#focus-status { margin-top: 8px; }
 
 /* Controls */
 .segmented { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 2px; border-radius: 8px; background: var(--surface); }
@@ -91,3 +96,7 @@ h2 { margin: 16px 0 8px; color: var(--muted); font-size: 10px; font-weight: 600;
 .alignment-grid { display: grid; grid-template-columns: repeat(3, 30px); gap: 4px; }
 .alignment-grid button { width: 30px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--text); font-size: 13px; }
 .help { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+
+#fighter-style { padding: 3px 6px; border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: 12px; }
+.battle-stats { margin: 4px 0 6px; padding: 7px 9px; border-radius: 8px; background: rgba(127,127,127,.12); color: var(--muted); list-style: none; font-size: 11px; line-height: 1.5; }
+.battle-stats:empty { display: none; }

@@ -10,12 +10,19 @@ const DEFAULTS = {
   feed: true,
   tossBounce: true,
   knockOver: true,
+  battles: true,
+  // Minutes in one focus session; 0 runs until you stop it.
+  focusMinutes: 25,
+  // How fighters are drawn: 'pixel' (16-bit sprites), 'retro' (8-bit) or 'cartoon'.
+  fighterStyle: 'pixel',
   size: 'large',
   emoji: 'smile',
   alignment: 'top-right',
   // On a wallpaper the card needs more body than in a VS Code side bar.
   opacity: 45
 };
+const FOCUS_LENGTHS = [25, 50, 90, 0];
+const FIGHTER_STYLES = ['pixel', 'retro', 'cartoon'];
 const SIZES = ['emoji', 'small', 'medium', 'large'];
 const EMOJI_SETS = ['auto', 'smile', 'cool', 'party', 'love', 'coffee', 'rocket', 'clock', 'sleepy'];
 const ALIGNMENTS = [
@@ -42,6 +49,9 @@ function normalizeSettings(value) {
     feed: bool('feed'),
     tossBounce: bool('tossBounce'),
     knockOver: bool('knockOver'),
+    battles: bool('battles'),
+    focusMinutes: FOCUS_LENGTHS.includes(Number(source.focusMinutes)) ? Number(source.focusMinutes) : DEFAULTS.focusMinutes,
+    fighterStyle: FIGHTER_STYLES.includes(source.fighterStyle) ? source.fighterStyle : DEFAULTS.fighterStyle,
     // Where the card was dragged on screen, as fractions of the free space.
     position: normalizePosition(source.position),
     size: SIZES.includes(source.size) ? source.size : DEFAULTS.size,

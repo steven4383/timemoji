@@ -1,19 +1,22 @@
 // Timemoji for Windows: the Retro Clock as a transparent, click-through desktop overlay.
 // The overlay window covers the work area of one display; only the clock, its settings and
 // the playful emoji layers catch the mouse, everything else passes through to the desktop.
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, powerMonitor, globalShortcut, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, powerMonitor, globalShortcut, nativeImage, Notification } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { normalizeSettings } = require('./settings');
 
 const TOGGLE_SHORTCUT = 'CommandOrControl+Alt+T';
+const FOCUS_SHORTCUT = 'CommandOrControl+Alt+F';
 const storePath = () => path.join(app.getPath('userData'), 'timemoji.json');
 
 let win = null;
 let tray = null;
-let store = { settings: normalizeSettings({}), funState: {}, prefs: { alwaysOnTop: true, hidden: false, displayId: null } };
+let store = { settings: normalizeSettings({}), funState: {}, battleState: null, prefs: { alwaysOnTop: true, hidden: false, displayId: null } };
 let saveTimer = null;
 let quitting = false;
+// Mirrors the renderer's focus session, for the tray menu and tooltip.
+let focusState = { active: false, endsAt: 0 };
 
 function loadStore() {
   try {
@@ -21,6 +24,7 @@ function loadStore() {
     store = {
       settings: normalizeSettings(raw.settings),
       funState: raw.funState && typeof raw.funState === 'object' ? raw.funState : {},
+      battleState: raw.battleState && typeof raw.battleState === 'object' ? raw.battleState : null,
       prefs: { ...store.prefs, ...(raw.prefs || {}) }
     };
   } catch {
@@ -147,8 +151,10 @@ function buildTrayMenu() {
   const displays = screen.getAllDisplays();
   const template = [
     { label: 'Show clock', type: 'checkbox', checked: !store.prefs.hidden, accelerator: TOGGLE_SHORTCUT, click: item => setHidden(!item.checked) },
+    { label: 'Focus mode', type: 'checkbox', checked: focusState.active, accelerator: FOCUS_SHORTCUT, click: () => send('command', 'focus-toggle') },
     { label: 'Settings…', click: () => { showAndFocus(); send('command', 'open-settings'); } },
     { label: 'Play Slingshot', click: () => { showAndFocus(); send('command', 'play'); } },
+    { label: 'Mini battle', enabled: !focusState.active, click: () => { if (store.prefs.hidden) setHidden(false); send('command', 'battle'); } },
     { label: 'Emoji burst', click: () => { if (store.prefs.hidden) setHidden(false); send('command', 'burst'); } },
     { type: 'separator' },
     { label: 'Always on top', type: 'checkbox', checked: store.prefs.alwaysOnTop, click: item => {
@@ -181,7 +187,13 @@ function buildTrayMenu() {
 
 function updateTrayTooltip() {
   const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date());
-  tray?.setToolTip('Timemoji · ' + time);
+  let focusText = '';
+  if (focusState.active) {
+    focusText = focusState.endsAt
+      ? ` · Focus, ${Math.max(1, Math.ceil((focusState.endsAt - Date.now()) / 60000))} min left`
+      : ' · Focusing';
+  }
+  tray?.setToolTip('Timemoji · ' + time + focusText);
 }
 
 function createTray() {
@@ -195,7 +207,7 @@ function createTray() {
 
 // ---------- renderer messages ----------
 ipcMain.on('initial', event => {
-  event.returnValue = { settings: store.settings, funState: store.funState };
+  event.returnValue = { settings: store.settings, funState: store.funState, battleState: store.battleState };
 });
 ipcMain.on('settings', (_event, settings) => {
   store.settings = normalizeSettings(settings);
@@ -207,11 +219,31 @@ ipcMain.on('funState', (_event, state) => {
     saveStore();
   }
 });
+// Battle record: wins, rivalries, your picks and the story chapter.
+ipcMain.on('battleState', (_event, state) => {
+  if (state && typeof state === 'object') {
+    store.battleState = state;
+    saveStore();
+  }
+});
 ipcMain.on('interactive', (_event, on) => {
   win?.setIgnoreMouseEvents(!on, { forward: true });
 });
 ipcMain.on('focus', () => win?.focus());
 ipcMain.on('hide', () => setHidden(true));
+ipcMain.on('focusState', (_event, state) => {
+  focusState = { active: Boolean(state?.active), endsAt: Number(state?.endsAt) || 0 };
+  buildTrayMenu();
+  updateTrayTooltip();
+});
+ipcMain.on('notify', (_event, message) => {
+  if (!Notification.isSupported()) return;
+  new Notification({
+    title: String(message?.title || 'Timemoji'),
+    body: String(message?.body || ''),
+    icon: path.join(__dirname, 'renderer', 'tray.png')
+  }).show();
+});
 
 // The VS Code version keeps the emojis awake while you type in the editor; here any
 // keyboard or mouse use anywhere in Windows counts.
@@ -240,6 +272,7 @@ if (!app.requestSingleInstanceLock()) {
     createTray();
     watchActivity();
     globalShortcut.register(TOGGLE_SHORTCUT, () => setHidden(!store.prefs.hidden));
+    globalShortcut.register(FOCUS_SHORTCUT, () => send('command', 'focus-toggle'));
     for (const eventName of ['display-added', 'display-removed', 'display-metrics-changed']) {
       screen.on(eventName, () => { fitToDisplay(); buildTrayMenu(); });
     }

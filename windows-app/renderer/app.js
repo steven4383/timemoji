@@ -13,10 +13,14 @@ const alignments = [
 const clock = document.querySelector('.clock');
 const settingsPanel = document.querySelector('.settings');
 const settingsButton = document.querySelector('.settings-button');
+const focusPill = document.querySelector('.focus-pill');
+const fightButton = document.querySelector('.fight-button');
 const emojiUrl = name => emojiBase + '/' + name + '.png';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 let drag = null;
 let dragged = false;
+// The running focus session: { startedAt, endsAt (0 = no timer), minutes }, or null.
+let focus = null;
 
 const fun = window.ClockFun.attach({
   card: clock,
@@ -28,16 +32,44 @@ const fun = window.ClockFun.attach({
   dateEl: document.querySelector('.date'),
   dateFlipEl: document.querySelector('.date-flip'),
   emojiUrl,
-  getSettings: () => settings,
+  // Focus mode keeps the clock quiet: no hourly celebration.
+  getSettings: () => (focus ? { ...settings, hourly: false } : settings),
   store: {
     load: callback => callback(bridge.initial.funState || {}),
     save: state => bridge.saveFunState(state)
   },
   styleParent: document.head,
   layerParent: document.body,
-  controls: [settingsButton],
+  controls: [settingsButton, focusPill, fightButton],
   wasDragged: () => dragged
 });
+
+let battleState = bridge.initial.battleState || null;
+const battle = window.TimemojiBattle.create({
+  card: clock,
+  isEmojiSize: () => settings.size === 'emoji',
+  getStyle: () => settings.fighterStyle,
+  // Drop your own sprites (doom.png, loki.png, thor.png) in renderer/sprites to use them.
+  spriteUrl: id => `sprites/${id}.png`,
+  store: {
+    load: () => battleState,
+    save: state => {
+      battleState = JSON.parse(JSON.stringify(state));
+      bridge.saveBattleState(battleState);
+    }
+  },
+  onStats: state => renderBattleStats(state)
+});
+
+function renderBattleStats(state) {
+  const list = document.querySelector('.battle-stats');
+  if (!list) return;
+  list.replaceChildren(...window.TimemojiBattle.describe(state).map(line => {
+    const item = document.createElement('li');
+    item.textContent = line;
+    return item;
+  }));
+}
 
 // ---------- click-through ----------
 // The window ignores the mouse except over something drawn on it: the clock, the settings,
@@ -148,6 +180,12 @@ function renderSettings() {
   document.getElementById('feed-setting').checked = settings.feed;
   document.getElementById('bounce-setting').checked = settings.tossBounce;
   document.getElementById('knock-setting').checked = settings.knockOver;
+  document.getElementById('battle-setting').checked = settings.battles;
+  document.querySelectorAll('[data-fighter]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.fighter === settings.fighterStyle));
+  });
+  if (!settings.battles) battle.stop();
+  renderFocus();
   document.getElementById('opacity-setting').value = settings.opacity;
   document.getElementById('opacity-value').textContent = settings.opacity + '%';
   document.querySelectorAll('[data-size]').forEach(button => {
@@ -207,7 +245,17 @@ bindToggle('progress-setting', 'progress');
 bindToggle('feed-setting', 'feed');
 bindToggle('bounce-setting', 'tossBounce');
 bindToggle('knock-setting', 'knockOver');
-document.querySelector('.play-button').addEventListener('click', playGame);
+bindToggle('battle-setting', 'battles');
+document.querySelectorAll('[data-fighter]').forEach(button => button.addEventListener('click', () => {
+  settings.fighterStyle = button.dataset.fighter;
+  saveSettings();
+}));
+document.querySelector('.game-button').addEventListener('click', playGame);
+fightButton.addEventListener('click', () => startBattle(true));
+document.querySelector('.battle-button').addEventListener('click', () => {
+  openSettings(false);
+  startBattle(true);
+});
 document.querySelector('.hide-button').addEventListener('click', () => {
   openSettings(false);
   bridge.hide();
@@ -237,7 +285,8 @@ function placeCustom() {
 }
 
 clock.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || event.composedPath().includes(settingsButton)) return;
+  const path = event.composedPath();
+  if (event.button !== 0 || path.includes(settingsButton) || path.includes(focusPill) || path.includes(fightButton)) return;
   const rect = clock.getBoundingClientRect();
   drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, moved: false };
   dragged = false;
@@ -276,7 +325,121 @@ clock.addEventListener('pointercancel', endDrag);
 window.addEventListener('resize', () => {
   placeCustom();
   placePanel();
+  placeFocusPill();
 });
+
+// ---------- focus mode ----------
+// A work session: the clock goes quiet (no hourly bursts, battles or bobbing emoji) and a
+// small countdown pill sits by the clock. Windows sends a notification when time is up.
+const focusLeft = focusPill.querySelector('.focus-left');
+const focusButton = document.querySelector('.focus-button');
+let focusTimer = 0;
+const pad = value => String(value).padStart(2, '0');
+const fmtEnd = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', hour12: true });
+
+function formatSpan(ms) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor(total / 60) % 60;
+  const seconds = total % 60;
+  return hours ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
+}
+
+// Below the clock, unless that would run off the bottom of the screen.
+function placeFocusPill() {
+  if (!focus) return;
+  const rect = clock.getBoundingClientRect();
+  clock.classList.toggle('focus-above', rect.bottom + 36 > innerHeight);
+}
+
+function renderFocus() {
+  document.body.classList.toggle('focusing', Boolean(focus));
+  focusPill.hidden = !focus;
+  focusButton.textContent = focus ? 'End focus session' : 'Start focus session';
+  focusButton.classList.toggle('active', Boolean(focus));
+  document.querySelectorAll('[data-focus]').forEach(button => {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.focus) === settings.focusMinutes));
+  });
+  if (!focus) return;
+  const now = Date.now();
+  if (focus.endsAt) {
+    focusLeft.textContent = formatSpan(focus.endsAt - now);
+    focusPill.style.setProperty('--focus-p', String(clamp((now - focus.startedAt) / (focus.endsAt - focus.startedAt), 0, 1)));
+    focusPill.title = `Focusing until ${fmtEnd.format(focus.endsAt)}`;
+  } else {
+    focusLeft.textContent = formatSpan(now - focus.startedAt);
+    focusPill.style.setProperty('--focus-p', '0');
+    focusPill.title = `Focusing since ${fmtEnd.format(focus.startedAt)}`;
+  }
+  placeFocusPill();
+}
+
+function sendFocusState() {
+  bridge.setFocusState({ active: Boolean(focus), endsAt: focus?.endsAt || 0 });
+}
+
+function startFocus() {
+  if (focus) return;
+  const now = Date.now();
+  const minutes = settings.focusMinutes;
+  focus = { startedAt: now, endsAt: minutes ? now + minutes * 60000 : 0, minutes };
+  battle.stop();
+  focusTimer = setInterval(focusTick, 1000);
+  renderFocus();
+  fun.render();
+  sendFocusState();
+}
+
+function endFocus(completed) {
+  if (!focus) return;
+  const session = focus;
+  clearInterval(focusTimer);
+  focus = null;
+  renderFocus();
+  fun.render();
+  sendFocusState();
+  if (completed) {
+    bridge.notify('Focus session complete', `${session.minutes} minutes of focused work done. Time for a short break.`);
+    fun.burst(14, 1.2);
+  }
+}
+
+function focusTick() {
+  if (focus?.endsAt && Date.now() >= focus.endsAt) endFocus(true);
+  else renderFocus();
+}
+
+function toggleFocus() {
+  if (focus) endFocus(false);
+  else startFocus();
+}
+
+focusButton.addEventListener('click', toggleFocus);
+focusPill.querySelector('.focus-stop').addEventListener('click', event => {
+  event.stopPropagation();
+  endFocus(false);
+});
+document.querySelectorAll('[data-focus]').forEach(button => button.addEventListener('click', () => {
+  settings.focusMinutes = Number(button.dataset.focus);
+  saveSettings();
+}));
+
+// ---------- mini battles ----------
+// Every so often, while you are not focusing, the two rivals take over the emoji spot.
+const battleDelay = () => (6 + Math.random() * 12) * 60 * 1000;
+let nextBattle = Date.now() + (1.5 + Math.random() * 3) * 60 * 1000;
+
+function startBattle(manual) {
+  if (focus || battle.running || document.querySelector('.cf-game')) return;
+  if (!manual && (!settings.battles || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  battle.start({ manual });
+}
+
+setInterval(() => {
+  if (Date.now() < nextBattle) return;
+  nextBattle = Date.now() + battleDelay();
+  startBattle(false);
+}, 5000);
 
 // ---------- tray menu and system events ----------
 bridge.onCommand(command => {
@@ -284,6 +447,8 @@ bridge.onCommand(command => {
   if (command === 'open-settings') openSettings(true);
   if (command === 'play') playGame();
   if (command === 'burst') fun.burst(14, 1.2);
+  if (command === 'focus-toggle') toggleFocus();
+  if (command === 'battle') startBattle(true);
   if (command === 'reset-hit') {
     interactive = false;
     pressed = false;
